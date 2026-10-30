@@ -282,6 +282,9 @@ export const ZatGoCoreApi = {
     getIntegrations: "zatgo_core.api.v1.integrations.get_integrations",
     getPrinters: "zatgo_core.api.v1.integrations.get_printers",
     },
+  posProfile: {
+    get: "zatgo_core.api.v1.pos_profile.get",
+      },
   restoPos: {
     billing: {
       markBilling: "zatgo_core.api.v1.resto_pos.billing.mark_billing",
@@ -289,8 +292,25 @@ export const ZatGoCoreApi = {
       pay: "zatgo_core.api.v1.resto_pos.billing.pay",
         },
     catalog: {
+      byBarcode: "zatgo_core.api.v1.resto_pos.catalog.by_barcode",
+      disable: "zatgo_core.api.v1.resto_pos.catalog.disable",
       get: "zatgo_core.api.v1.resto_pos.catalog.get",
       list: "zatgo_core.api.v1.resto_pos.catalog.list",
+      upsert: "zatgo_core.api.v1.resto_pos.catalog.upsert",
+        },
+    customers: {
+      list: "zatgo_core.api.v1.resto_pos.customers.list",
+      upsert: "zatgo_core.api.v1.resto_pos.customers.upsert",
+        },
+    dashboard: {
+      counts: "zatgo_core.api.v1.resto_pos.dashboard.counts",
+        },
+    payments: {
+      list: "zatgo_core.api.v1.resto_pos.payments.list",
+        },
+    stock: {
+      adjust: "zatgo_core.api.v1.resto_pos.stock.adjust",
+      list: "zatgo_core.api.v1.resto_pos.stock.list",
         },
     health: {
       ping: "zatgo_core.api.v1.resto_pos.health.ping",
@@ -535,6 +555,16 @@ export const WhitelistMethods = {
   restoPosBillingPay: "zatgo_core.api.v1.resto_pos.billing.pay",
   restoPosCatalogGet: "zatgo_core.api.v1.resto_pos.catalog.get",
   restoPosCatalogList: "zatgo_core.api.v1.resto_pos.catalog.list",
+  restoPosCatalogByBarcode: "zatgo_core.api.v1.resto_pos.catalog.by_barcode",
+  restoPosCatalogDisable: "zatgo_core.api.v1.resto_pos.catalog.disable",
+  restoPosCatalogUpsert: "zatgo_core.api.v1.resto_pos.catalog.upsert",
+  restoPosCustomersList: "zatgo_core.api.v1.resto_pos.customers.list",
+  restoPosCustomersUpsert: "zatgo_core.api.v1.resto_pos.customers.upsert",
+  restoPosDashboardCounts: "zatgo_core.api.v1.resto_pos.dashboard.counts",
+  restoPosPaymentsList: "zatgo_core.api.v1.resto_pos.payments.list",
+  restoPosStockAdjust: "zatgo_core.api.v1.resto_pos.stock.adjust",
+  restoPosStockList: "zatgo_core.api.v1.resto_pos.stock.list",
+  posProfileGet: "zatgo_core.api.v1.pos_profile.get",
   restoPosHealthPing: "zatgo_core.api.v1.resto_pos.health.ping",
   restoPosHealthStatus: "zatgo_core.api.v1.resto_pos.health.status",
   restoPosKdsTicketsAdvance: "zatgo_core.api.v1.resto_pos.kds_tickets.advance",
