@@ -73,7 +73,7 @@ export const TrackerApi = {
 
 export type TrackerApi = typeof TrackerApi;
 
-/** Nested method map for `zatgo_core.api.v1.*` (143 methods). */
+/** Nested method map for `zatgo_core.api.v1.*` (155 methods). */
 export const ZatGoCoreApi = {
   accounting: {
     customers: {
@@ -341,6 +341,37 @@ export const ZatGoCoreApi = {
       setStatus: "zatgo_core.api.v1.resto_pos.tables.set_status",
         },
     },
+  retailPos: {
+    catalog: {
+      byBarcode: "zatgo_core.api.v1.retail_pos.catalog.by_barcode",
+      disable: "zatgo_core.api.v1.retail_pos.catalog.disable",
+      get: "zatgo_core.api.v1.retail_pos.catalog.get",
+      list: "zatgo_core.api.v1.retail_pos.catalog.list",
+      upsert: "zatgo_core.api.v1.retail_pos.catalog.upsert",
+        },
+    customers: {
+      list: "zatgo_core.api.v1.retail_pos.customers.list",
+      upsert: "zatgo_core.api.v1.retail_pos.customers.upsert",
+        },
+    dashboard: {
+      counts: "zatgo_core.api.v1.retail_pos.dashboard.counts",
+        },
+    payments: {
+      list: "zatgo_core.api.v1.retail_pos.payments.list",
+        },
+    sale: {
+      create: "zatgo_core.api.v1.retail_pos.sale.create",
+        },
+    session: {
+      close: "zatgo_core.api.v1.retail_pos.session.close",
+      current: "zatgo_core.api.v1.retail_pos.session.current",
+      open: "zatgo_core.api.v1.retail_pos.session.open",
+        },
+    stock: {
+      adjust: "zatgo_core.api.v1.retail_pos.stock.adjust",
+      list: "zatgo_core.api.v1.retail_pos.stock.list",
+        },
+      },
   service: {
     health: {
       ping: "zatgo_core.api.v1.service.health.ping",
@@ -585,6 +616,21 @@ export const WhitelistMethods = {
   restoPosTablesList: "zatgo_core.api.v1.resto_pos.tables.list",
   restoPosTablesSeat: "zatgo_core.api.v1.resto_pos.tables.seat",
   restoPosTablesSetStatus: "zatgo_core.api.v1.resto_pos.tables.set_status",
+  retailPosCatalogByBarcode: "zatgo_core.api.v1.retail_pos.catalog.by_barcode",
+  retailPosCatalogDisable: "zatgo_core.api.v1.retail_pos.catalog.disable",
+  retailPosCatalogGet: "zatgo_core.api.v1.retail_pos.catalog.get",
+  retailPosCatalogList: "zatgo_core.api.v1.retail_pos.catalog.list",
+  retailPosCatalogUpsert: "zatgo_core.api.v1.retail_pos.catalog.upsert",
+  retailPosCustomersList: "zatgo_core.api.v1.retail_pos.customers.list",
+  retailPosCustomersUpsert: "zatgo_core.api.v1.retail_pos.customers.upsert",
+  retailPosDashboardCounts: "zatgo_core.api.v1.retail_pos.dashboard.counts",
+  retailPosPaymentsList: "zatgo_core.api.v1.retail_pos.payments.list",
+  retailPosSaleCreate: "zatgo_core.api.v1.retail_pos.sale.create",
+  retailPosSessionClose: "zatgo_core.api.v1.retail_pos.session.close",
+  retailPosSessionCurrent: "zatgo_core.api.v1.retail_pos.session.current",
+  retailPosSessionOpen: "zatgo_core.api.v1.retail_pos.session.open",
+  retailPosStockAdjust: "zatgo_core.api.v1.retail_pos.stock.adjust",
+  retailPosStockList: "zatgo_core.api.v1.retail_pos.stock.list",
   serviceHealthPing: "zatgo_core.api.v1.service.health.ping",
   serviceHealthStatus: "zatgo_core.api.v1.service.health.status",
   serviceTicketsGet: "zatgo_core.api.v1.service.tickets.get",
