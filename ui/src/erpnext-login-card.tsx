@@ -1,5 +1,5 @@
-import type { FormEvent, ReactNode } from "react";
-import { Loader2 } from "@zatgo/icons";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { Eye, EyeOff, Loader2 } from "@zatgo/icons";
 import { Button } from "./button";
 import { Card, CardContent } from "./card";
 import { Input } from "./input";
@@ -47,6 +47,7 @@ export function ErpnextLoginCard({
   siteUrl,
   onSiteUrlChange,
 }: ErpnextLoginCardProps) {
+  const [showPwd, setShowPwd] = useState(false);
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--color-background)] px-4 text-[var(--color-foreground)]">
       <div className="w-full max-w-md space-y-6">
@@ -85,14 +86,26 @@ export function ErpnextLoginCard({
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="zatgo-login-pwd">Password</Label>
-                <Input
-                  id="zatgo-login-pwd"
-                  type="password"
-                  value={pwd}
-                  onChange={(e) => onPwdChange(e.target.value)}
-                  autoComplete="current-password"
-                  required
-                />
+                <div className="relative">
+                  <Input
+                    id="zatgo-login-pwd"
+                    type={showPwd ? "text" : "password"}
+                    value={pwd}
+                    onChange={(e) => onPwdChange(e.target.value)}
+                    autoComplete="current-password"
+                    className="pr-10"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPwd((v) => !v)}
+                    aria-label={showPwd ? "Hide password" : "Show password"}
+                    aria-pressed={showPwd}
+                    className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
+                  >
+                    {showPwd ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                  </button>
+                </div>
               </div>
               {error ? <p className="text-sm text-[var(--color-destructive)]">{error}</p> : null}
               <Button type="submit" className="w-full" disabled={busy}>

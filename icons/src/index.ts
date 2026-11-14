@@ -28,6 +28,8 @@ export {
   FileText,
   GitBranch,
   GraduationCap,
+  Eye,
+  EyeOff,
   KeyRound,
   LayoutDashboard,
   LayoutGrid,

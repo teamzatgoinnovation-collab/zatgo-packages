@@ -36,6 +36,8 @@ type AppShellLayoutProps = {
   workspace?: ReactNode;
   children?: ReactNode;
   collapsible?: boolean;
+  /** False renders no sidebar at all (a single-page app). Default true. */
+  showSidebar?: boolean;
   className?: string;
   mainClassName?: string;
 };
@@ -62,6 +64,7 @@ export function AppShellLayout({
   workspace,
   children,
   collapsible = true,
+  showSidebar = true,
   className,
   mainClassName,
 }: AppShellLayoutProps) {
@@ -74,6 +77,7 @@ export function AppShellLayout({
         className,
       )}
     >
+      {showSidebar ? (
       <aside
         className={cn(
           "flex shrink-0 flex-col border-r border-[var(--color-border)] bg-[var(--app-sidebar)] transition-[width]",
@@ -144,6 +148,7 @@ export function AppShellLayout({
           </div>
         ) : null}
       </aside>
+      ) : null}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 items-center justify-between gap-2 border-b border-[var(--color-border)] px-4">
           <div className="min-w-0 text-sm font-medium">{headerTitle}</div>
