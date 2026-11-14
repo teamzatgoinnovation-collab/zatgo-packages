@@ -350,6 +350,7 @@ export const ZatGoCoreApi = {
       upsert: "zatgo_core.api.v1.retail_pos.catalog.upsert",
         },
     customers: {
+      balance: "zatgo_core.api.v1.retail_pos.customers.balance",
       list: "zatgo_core.api.v1.retail_pos.customers.list",
       upsert: "zatgo_core.api.v1.retail_pos.customers.upsert",
         },
@@ -360,7 +361,9 @@ export const ZatGoCoreApi = {
       list: "zatgo_core.api.v1.retail_pos.payments.list",
         },
     sale: {
+      collect: "zatgo_core.api.v1.retail_pos.sale.collect",
       create: "zatgo_core.api.v1.retail_pos.sale.create",
+      unpaid: "zatgo_core.api.v1.retail_pos.sale.unpaid",
         },
     session: {
       close: "zatgo_core.api.v1.retail_pos.session.close",
@@ -621,11 +624,14 @@ export const WhitelistMethods = {
   retailPosCatalogGet: "zatgo_core.api.v1.retail_pos.catalog.get",
   retailPosCatalogList: "zatgo_core.api.v1.retail_pos.catalog.list",
   retailPosCatalogUpsert: "zatgo_core.api.v1.retail_pos.catalog.upsert",
+  retailPosCustomersBalance: "zatgo_core.api.v1.retail_pos.customers.balance",
   retailPosCustomersList: "zatgo_core.api.v1.retail_pos.customers.list",
   retailPosCustomersUpsert: "zatgo_core.api.v1.retail_pos.customers.upsert",
   retailPosDashboardCounts: "zatgo_core.api.v1.retail_pos.dashboard.counts",
   retailPosPaymentsList: "zatgo_core.api.v1.retail_pos.payments.list",
+  retailPosSaleCollect: "zatgo_core.api.v1.retail_pos.sale.collect",
   retailPosSaleCreate: "zatgo_core.api.v1.retail_pos.sale.create",
+  retailPosSaleUnpaid: "zatgo_core.api.v1.retail_pos.sale.unpaid",
   retailPosSessionClose: "zatgo_core.api.v1.retail_pos.session.close",
   retailPosSessionCurrent: "zatgo_core.api.v1.retail_pos.session.current",
   retailPosSessionOpen: "zatgo_core.api.v1.retail_pos.session.open",
