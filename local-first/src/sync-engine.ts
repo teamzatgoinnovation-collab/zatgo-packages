@@ -1,27 +1,9 @@
-import { classifyFailure, failureInfo } from "./classify.ts";
-import {
-  attentionCount,
-  markNeedsAttention,
-  markPaused,
-  markRetry,
-  markRetryNow,
-  markSending,
-  markSynced,
-  nextDue,
-  pendingCount,
-  recoverInterrupted,
-} from "./outbox-state.ts";
+import { drainOutbox, type SessionView } from "./drain.ts";
+import { attentionCount, pendingCount, recoverInterrupted } from "./outbox-state.ts";
 import { maxModified, mergeDelta, pullAllPages } from "./snapshot-merge.ts";
-import type { ConflictPolicy, LocalStore, RemoteAdapter, SyncState, SyncStatus } from "./types.ts";
+import type { ConflictPolicy, LocalStore, OutboxOp, RemoteAdapter, SyncState, SyncStatus } from "./types.ts";
 
-export type SessionView = {
-  /** Network reachable (connectivity probe). */
-  online: boolean;
-  /** Signed in with a live session. */
-  authenticated: boolean;
-  user: string | null;
-  site: string;
-};
+export type { SessionView };
 
 export type EngineOptions = {
   store: LocalStore;
@@ -37,8 +19,6 @@ export type EngineOptions = {
   now?: () => number;
   pageSize?: number;
 };
-
-const norm = (s: string) => s.trim().replace(/\/$/, "").toLowerCase();
 
 export class SyncEngine {
   private running = false;
@@ -81,71 +61,31 @@ export class SyncEngine {
   /** Returns true when the queue was drained or is idle (so pulling is worthwhile). */
   private async push(opts: { manual?: boolean }): Promise<boolean> {
     const now = this.o.now ?? Date.now;
-    for (;;) {
-      const s = this.o.session();
-      if (!s.online) {
-        await this.setStatus("offline", "The site cannot be reached. Changes stay saved on this device and sync by themselves.");
-        return false;
-      }
-      const all = (await this.o.store.listOutbox()).filter((o) => o.state !== "synced");
-      if (!s.authenticated || !s.user) {
-        await this.setStatus("paused-auth", all[0] ? `Sign in as ${all[0].user} to sync` : "Sign in to sync");
-        return false;
-      }
-      if (all.length === 0) return true;
-      const mine = all.filter((o) => o.user.toLowerCase() === s.user!.toLowerCase() && norm(o.site) === norm(s.site));
-      if (mine.length === 0) {
-        await this.setStatus("wrong-user", `Waiting changes belong to ${all[0].user}; they sync when that user signs in`);
-        return false;
-      }
-      if (opts.manual) for (const o of mine) if (o.state === "retry_wait") await this.o.store.putOutbox(markRetryNow(o));
-      const live = (await this.o.store.listOutbox()).filter((o) => mine.some((m) => m.id === o.id));
-      const due = nextDue(live, now());
-      if (!due) {
-        await this.setStatus("idle");
-        return !live.some((o) => o.state === "retry_wait");
-      }
-
-      await this.setStatus("syncing");
-      const sending = markSending(due);
-      await this.o.store.putOutbox(sending);
-      try {
-        const r = await this.o.remote.push(sending);
-        await this.o.store.putOutbox(markSynced(sending, r, now()));
-        await this.setStatus("syncing", null, { lastSyncedAt: now() });
-      } catch (err) {
-        const info = failureInfo(err);
-        const message = err instanceof Error ? err.message : "Sync failed";
-        const kind = classifyFailure(info);
-        if (kind === "transient") {
-          await this.o.store.putOutbox(markRetry(sending, message, now()));
-          await this.setStatus("idle", `Retrying: ${message}`);
-          return false;
-        }
-        if (kind === "auth") {
-          // A 403 from a still-valid login is a permission problem for this op, not a lost session.
-          const stillIn = info.status === 403 && this.o.probeAuth ? await this.o.probeAuth().catch(() => false) : false;
-          if (stillIn) {
-            await this.o.store.putOutbox(markNeedsAttention(sending, `Not allowed: ${message}`));
-            continue;
-          }
-          await this.o.store.putOutbox(markPaused(sending, "Sign in again to sync"));
-          await this.setStatus("paused-auth", `Sign in as ${sending.user} to sync`);
-          return false;
-        }
-        if (kind === "switched-off") {
-          await this.o.store.putOutbox(markPaused(sending, message));
-          await this.setStatus("paused-off", "This feature is switched off on the site; changes stay saved here until it is back on");
-          return false;
-        }
-        const policy = this.o.conflicts?.[sending.entity] ?? "parkForReview";
-        if (info.status === 409 && policy === "serverWins") {
-          await this.o.store.putOutbox(markSynced(sending, { result: "", review: true, issues: [{ kind: "superseded", detail: message }] }, now()));
-        } else {
-          await this.o.store.putOutbox(markNeedsAttention(sending, message));
-        }
-      }
-    }
+    await this.setStatus("syncing");
+    const res = await drainOutbox<OutboxOp>({
+      list: () => this.o.store.listOutbox(),
+      put: (op) => this.o.store.putOutbox(op),
+      send: async (op) => {
+        const r = await this.o.remote.push(op);
+        const issues = r.issues ?? [];
+        return { result: r.result, review: Boolean(r.review) || issues.length > 0, issues };
+      },
+      session: this.o.session,
+      probeAuth: this.o.probeAuth,
+      manual: opts.manual,
+      now,
+      // A conflict on an entity the app marked "serverWins" is settled (the server row stays); anything else is parked.
+      onPermanent: (op, info, message) =>
+        info.status === 409 && (this.o.conflicts?.[op.entity] ?? "parkForReview") === "serverWins"
+          ? { done: { result: "", review: true, issues: [{ kind: "superseded", detail: message }] } }
+          : { park: true },
+      onSynced: () => {
+        this.status = { ...this.status, lastSyncedAt: now() };
+      },
+    });
+    await this.setStatus(res.state, res.message);
+    // Pull only when nothing is waiting to be sent: otherwise the server rows lag the queue.
+    return res.state === "idle" && res.message === null;
   }
 
   /** Pull `modified > cursor` for every entity; unsynced local ops stay overlaid by the adapter, never overwritten. */
